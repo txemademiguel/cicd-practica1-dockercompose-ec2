@@ -1,0 +1,36 @@
+# Archivo: .github/workflows/deploy.yml
+name: CD - Despliegue Práctica 1 en AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Desplegar Stack Multicontenedor (Nginx + PHP + MySQL + phpMyAdmin)
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar código fuente más reciente
+        uses: actions/checkout@v4
+
+      - name: Verificar estado previo de contenedores
+        run: |
+          echo "🚀 Desplegando en el servidor: $(hostname)"
+          docker compose ps
+
+      - name: Reconstruir y reiniciar servicios con Docker Compose
+        run: |
+          docker compose down
+          docker compose up -d --build --remove-orphans
+
+      - name: Limpieza de imágenes huérfanas
+        run: |
+          docker image prune -f
+
+      - name: Comprobación final del estado
+        run: |
+          echo "✅ Estado de los servicios tras el despliegue:"
+          docker compose ps
